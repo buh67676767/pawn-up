@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pawn Up: free chess training</title>
+  <link rel="icon" href="vendor/pieces/wP.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="sidebar">
+    <a class="brand" href="#home"><img src="vendor/pieces/wP.svg" alt="">Pawn Up</a>
+    <nav aria-label="Main">
+      <a href="#play"><span aria-hidden="true">♟️</span>Play</a>
+      <a href="#puzzles"><span aria-hidden="true">🧩</span>Puzzles</a>
+      <a href="#learn"><span aria-hidden="true">🎓</span>Learn</a>
+      <a href="#analysis"><span aria-hidden="true">🔍</span>Analysis</a>
+      <a href="#progress"><span aria-hidden="true">📈</span>Progress</a>
+    </nav>
+    <footer>
+      Free and open source. Engine: <a href="vendor/stockfish-LICENSE.txt">Stockfish.js (GPL-3.0)</a>.
+      Rules: <a href="vendor/chess-LICENSE.txt">chess.js (BSD)</a>.
+      Pieces: <a href="vendor/pieces/LICENSE.txt">cburnett by Colin M.L. Burnett</a>.
+      Puzzles: <a href="https://database.lichess.org/#puzzles" rel="noopener">Lichess puzzle database (CC0)</a>.
+    </footer>
+  </header>
+  <div class="page">
+    <main id="app"></main>
+  </div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
