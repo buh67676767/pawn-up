@@ -13,7 +13,7 @@
 - Openings trainer, endgame drills, board-vision trainer
 - Progress page with backup and restore
 
-No accounts or server. Progress is saved in the browser.
+No account needed: progress is saved in the browser. Optional Google sign-in (Firebase) syncs it between devices; access rules are in `firestore.rules`.
 
 ## Run it
 
@@ -50,4 +50,4 @@ node scripts/get_assets.mjs
 ```
 
 ## Not included
-Online play against people, accounts, leaderboards, videos and computer "personalities".
+Online play against people, leaderboards, videos and computer "personalities".

@@ -20,6 +20,7 @@ const defaults = () => ({
   openings: {},
   endgames: [],
   vision: 0,
+  updated: 0, // when progress last changed, for syncing
 });
 
 // Rejects anything whose shape differs from the defaults (hand-edited storage, bad backup file).
@@ -41,10 +42,25 @@ function load() {
 
 export const store = load();
 
-export function save() {
+function write() {
   try {
     localStorage.setItem(KEY, JSON.stringify(store));
   } catch { /* private mode or full: keep playing without saving */ }
+}
+
+let listener = () => {};
+export const onSave = (fn) => { listener = fn; };
+
+export function save() {
+  store.updated = Date.now();
+  write();
+  listener();
+}
+
+// Takes a copy from the account as it is, keeping its timestamp.
+export function adoptStore(data) {
+  Object.assign(store, defaults(), data);
+  write();
 }
 
 export function replaceStore(data) {

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { Chess } from '../src/vendor/chess.js';
 import { ENDGAMES, LESSONS, OPENINGS, TIERS } from '../src/js/content.js';
-import { bookMoves, classify, fromUci, isReachable, isSacrifice, pickPuzzle, premoveTargets, reviewGame, updateRating, whiteScore } from '../src/js/logic.js';
+import { bookMoves, classify, fromUci, isReachable, mergeProgress, isSacrifice, pickPuzzle, premoveTargets, reviewGame, updateRating, whiteScore } from '../src/js/logic.js';
 import { validData } from '../src/js/ui.js';
 
 test('opening lines are legal', () => {
@@ -100,4 +100,19 @@ test('lesson and endgame positions are possible', () => {
   for (const l of LESSONS) for (const e of l.exercises) assert.ok(isReachable(new Chess(e.fen)), l.id);
   for (const d of ENDGAMES) assert.ok(isReachable(new Chess(d.fen)), d.id);
   assert.equal(isReachable(new Chess('4k3/8/8/8/8/8/4Q3/6K1 w - - 0 1')), false);
+});
+
+test('merging a device with an account loses nothing', () => {
+  const blank = { puzzle: { rating: 400, attempts: 0, bestStreak: 0, seen: [] }, rush: { 3: 0 }, games: [], mistakes: [], lessons: [], stars: {}, openings: {}, endgames: [], vision: 0 };
+  const phone = { ...blank, puzzle: { rating: 900, attempts: 30, bestStreak: 4, seen: ['a'] }, lessons: ['rook'], stars: { rook: 2 }, games: [{ pgn: '1. e4', date: '2026-01-01' }] };
+  const laptop = { ...blank, puzzle: { rating: 500, attempts: 5, bestStreak: 5, seen: ['b'] }, lessons: ['pin'], stars: { rook: 3 }, games: [{ pgn: '1. e4', date: '2026-01-01' }, { pgn: '1. d4', date: '2026-02-01' }], vision: 7 };
+  const merged = mergeProgress(laptop, phone);
+  assert.equal(merged.puzzle.rating, 900);
+  assert.equal(merged.puzzle.bestStreak, 5);
+  assert.deepEqual(merged.puzzle.seen.sort(), ['a', 'b']);
+  assert.deepEqual(merged.lessons.sort(), ['pin', 'rook']);
+  assert.equal(merged.stars.rook, 3);
+  assert.deepEqual(merged.games.map((g) => g.pgn), ['1. d4', '1. e4']);
+  assert.equal(merged.vision, 7);
+  assert.deepEqual(mergeProgress(phone, {}).lessons, ['rook']);
 });
