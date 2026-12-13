@@ -1,3 +1,4 @@
+import { account, privacy, startSync } from './account.js';
 import * as analysis from './analysis.js';
 import { createBoard } from './board.js';
 import { endgames, vision } from './drills.js';
@@ -13,7 +14,7 @@ function home(root) {
     preview.el,
     el('div', {},
       el('h1', {}, 'Get better at chess. Everything is free.'),
-      el('p', { class: 'dim' }, 'No account, no daily limits, no ads. Your progress is saved in this browser.'),
+      el('p', { class: 'dim' }, 'No account needed, no daily limits, no ads. Sign in only if you want your progress on every device.'),
       [['play', 'Play the computer'], ['puzzles', 'Solve puzzles'], ['learn', 'Learn'], ['analysis', 'Review a game']]
         .map(([hash, title], i) => el('a', { class: `cta wide${i === 0 ? ' primary' : ''}`, href: `#${hash}` }, title)))));
 }
@@ -81,7 +82,7 @@ function progress(root) {
   );
 }
 
-const views = { home, play: play.mount, puzzles: puzzles.mount, analysis: analysis.mount, openings, learn: lessons, endgames, vision, progress };
+const views = { home, play: play.mount, puzzles: puzzles.mount, analysis: analysis.mount, openings, learn: lessons, endgames, vision, progress, account, privacy };
 const app = document.getElementById('app');
 let cleanup;
 
@@ -100,3 +101,4 @@ function route() {
 
 window.addEventListener('hashchange', route);
 route();
+startSync(route);

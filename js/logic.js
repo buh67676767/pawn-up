@@ -81,6 +81,28 @@ export function reviewGame(moves, evals, bestMoves, { seconds = [], sacrifices =
 
 export const average = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
 
+const union = (a, b) => [...new Set([...a, ...b])];
+const highest = (a, b) => Object.fromEntries(union(Object.keys(a), Object.keys(b)).map((k) => [k, Math.max(a[k] || 0, b[k] || 0)]));
+const unique = (a, b, key) => [...new Map([...a, ...b].map((entry) => [key(entry), entry])).values()];
+
+// Combines this device's progress with the account's, losing neither. Missing fields are allowed.
+export function mergeProgress(mine, theirs) {
+  const a = mine.puzzle;
+  const b = theirs.puzzle ?? a;
+  const main = b.attempts > a.attempts ? b : a;
+  return {
+    puzzle: { ...main, bestStreak: Math.max(a.bestStreak, b.bestStreak), seen: union(a.seen, b.seen).slice(-3000) },
+    rush: highest(mine.rush, theirs.rush ?? {}),
+    games: unique(mine.games, theirs.games ?? [], (g) => g.pgn).sort((x, y) => String(y.date).localeCompare(String(x.date))).slice(0, 100),
+    mistakes: unique(mine.mistakes, theirs.mistakes ?? [], (m) => m.fen).slice(0, 100),
+    lessons: union(mine.lessons, theirs.lessons ?? []),
+    stars: highest(mine.stars, theirs.stars ?? {}),
+    openings: highest(mine.openings, theirs.openings ?? {}),
+    endgames: union(mine.endgames, theirs.endgames ?? []),
+    vision: Math.max(mine.vision, theirs.vision ?? 0),
+  };
+}
+
 // Squares a piece could ever reach by its movement pattern. Used for premoves, where
 // legality is only known after the opponent moves.
 export function premoveTargets(type, color, from) {
